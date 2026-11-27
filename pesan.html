@@ -137,6 +137,25 @@ body.rv .chips button.on:not(.warn){background:#4530B0;border-color:#4530B0}
   var IC={order:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>',
     revisi:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg>'};
   function chips(id,list,warn){return'<div class="chips" id="'+id+'">'+list.map(function(v){return'<button type="button" data-v="'+e(v)+'"'+(warn===v?' data-w="1"':'')+'>'+e(v)+'</button>'}).join("")+'</div>'}
+  /* pertanyaan formulir order dari dasbor */
+  var FDEF=[{k:"nama",label:"Nama Lengkap",ph:"Nama Anda",wajib:1,on:1},{k:"hp",label:"Nomor HP / WhatsApp",ph:"08xxxxxxxxxx",wajib:1,on:1},{k:"jenis",label:"Jenis Tugas",wajib:1,on:1},{k:"tenggat",label:"Tenggat Waktu",wajib:1,on:1},{k:"detail",label:"Detail Tugas",ph:"Judul, jumlah halaman, ketentuan khusus, dll.",wajib:0,on:1}];
+  function FORM(){var F=C.form&&C.form.length?C.form:FDEF,cari=function(k){for(var i=0;i<F.length;i++)if(F[i].k===k)return F[i];return null},o=[];
+    ["nama","hp"].forEach(function(k){var d=FDEF.filter(function(z){return z.k===k})[0],x=cari(k)||{};o.push({k:k,label:x.label||d.label,ph:x.ph||d.ph,wajib:1,on:1})});
+    F.forEach(function(x){if(x.k==="nama"||x.k==="hp"||x.on===0)return;var d=FDEF.filter(function(z){return z.k===x.k})[0]||{};o.push({k:x.k,label:x.label||d.label||"Pertanyaan",ph:x.ph!=null?x.ph:d.ph,wajib:!!x.wajib,tipe:x.tipe,opsi:x.opsi||[]})});return o}
+  function tanda(x){return x.wajib?' <i>*</i>':' <em>(opsional)</em>'}
+  function fHtml(x){var w=x.wajib?" required":"",ph=x.ph?' placeholder="'+e(x.ph)+'"':"",n=x.k;
+    if(n==="nama")return'<label>'+e(x.label)+' <i>*</i></label><input name="nama" required maxlength="80"'+ph+'>';
+    if(n==="hp")return'<label>'+e(x.label)+' <i>*</i></label><input name="hp" type="tel" inputmode="tel" required maxlength="16"'+ph+'>';
+    if(n==="jenis")return'<label>'+e(x.label)+tanda(x)+'</label><select name="jenis"'+w+'>'+opsi()+'</select><input name="jenisL" maxlength="60" autocomplete="off" placeholder="Tulis jenis tugasnya, misalnya Jurnal, Esai, Video" style="display:none;margin-top:8px">';
+    if(n==="tenggat")return'<div class="g2"><div><label>'+e(x.label)+tanda(x)+'</label><input name="tenggat" type="date"'+w+'></div><div><label>Jam'+(x.wajib?' <i>*</i>':'')+'</label><select name="jam"'+w+'>'+jamOpsi()+'</select></div></div><div class="hint maju">⚠️ Majukan 1 hari dari deadline aslinya untuk berjaga-jaga bila ada hambatan</div>';
+    if(n==="detail")return'<label>'+e(x.label)+tanda(x)+'</label><textarea name="detail" maxlength="950"'+w+ph+'></textarea>';
+    var nm=' name="q_'+e(n)+'" data-q="'+e(n)+'"',t=x.tipe||"teks";
+    if(t==="paragraf")return'<label>'+e(x.label)+tanda(x)+'</label><textarea'+nm+' maxlength="600"'+w+ph+'></textarea>';
+    if(t==="pilihan")return'<label>'+e(x.label)+tanda(x)+'</label><select'+nm+w+'><option value="">'+(x.ph?e(x.ph):"Pilih salah satu")+'</option>'+x.opsi.map(function(v){return"<option>"+e(v)+"</option>"}).join("")+'</select>';
+    if(t==="angka")return'<label>'+e(x.label)+tanda(x)+'</label><input'+nm+' type="number" inputmode="decimal"'+w+ph+'>';
+    if(t==="tanggal")return'<label>'+e(x.label)+tanda(x)+'</label><input'+nm+' type="date"'+w+'>';
+    if(t==="link")return'<label>'+e(x.label)+tanda(x)+'</label><input'+nm+' type="url" inputmode="url" maxlength="300"'+w+(ph||' placeholder="https://…"')+'>';
+    return'<label>'+e(x.label)+tanda(x)+'</label><input'+nm+' maxlength="200"'+w+ph+'>'}
   function sec(n,j,k,h){return'<div class="cd" data-s="'+n+'"><div class="st"><span class="no">'+n+'</span><div><b>'+j+'</b><small>'+k+'</small></div></div>'+h+'</div>'}
   var DATA='<label>Nama Lengkap <i>*</i></label><input name="nama" required maxlength="80" placeholder="Nama Anda"><label>Nomor HP / WhatsApp <i>*</i></label><input name="hp" type="tel" inputmode="tel" required maxlength="16" placeholder="08xxxxxxxxxx">';
   function jamOpsi(){var o='<option value="">Pilih jam</option>',h,m;for(h=0;h<24;h++)for(m=0;m<60;m+=30){var v=(h<10?"0":"")+h+":"+(m?"30":"00");o+="<option>"+v+"</option>"}return o+"<option>23:59</option>"}
@@ -150,7 +169,7 @@ body.rv .chips button.on:not(.warn){background:#4530B0;border-color:#4530B0}
 
   var HM=[["📝","Isi secara detail","Tulis judul, jumlah halaman, format dan ketentuan dosen atau guru. Makin lengkap, makin sedikit revisi."],["📅","Majukan deadline 1 hari","Isi tenggat 1 hari sebelum deadline aslinya untuk berjaga-jaga bila ada hambatan.",1],["⏰","Isi jam yang sesuai","Pilih jam tugas harus sudah kamu terima, bukan jam pengumpulan ke dosen atau guru."]];
   function himbauan(lanjut){var el=document.createElement("div");el.className="hm";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
-    el.innerHTML='<div class="hm-c"><div class="hm-ic">📢</div><h3>Sebelum Mengisi Formulir</h3><p>Baca tiga hal ini supaya tugasmu selesai tepat waktu dan sesuai harapan.</p><div class="hm-l">'+HM.map(function(x,i){return'<div class="hm-i'+(x[3]?" pn":"")+'" style="animation-delay:'+(.15+i*.12)+'s"><span class="n">'+x[0]+'</span><div><b>'+(i+1)+'. '+x[1]+'</b><small>'+x[2]+'</small></div></div>'}).join("")+'</div>'+
+    el.innerHTML='<div class="hm-c"><div class="hm-ic">📢</div><h3>Sebelum Mengisi Formulir</h3><p>Baca '+((window.__hmL||HM).length===3?"tiga hal":"hal")+' ini supaya tugasmu selesai tepat waktu dan sesuai harapan.</p><div class="hm-l">'+(window.__hmL||HM).map(function(x,i){return'<div class="hm-i'+(x[3]?" pn":"")+'" style="animation-delay:'+(.15+i*.12)+'s"><span class="n">'+x[0]+'</span><div><b>'+(i+1)+'. '+x[1]+'</b><small>'+x[2]+'</small></div></div>'}).join("")+'</div>'+
       '<label class="hm-ck"><input type="checkbox" id="hmC">Saya sudah membaca dan memahami</label><button class="hm-b" id="hmB" disabled>Isi Formulir</button></div>';
     document.body.appendChild(el);document.body.style.overflow="hidden";var c=el.querySelector("#hmC"),b=el.querySelector("#hmB");c.onchange=function(){b.disabled=!c.checked};
     b.onclick=function(){el.remove();document.body.style.overflow="";simpan("ps_hm",String(Date.now()));if(lanjut)lanjut()}}
@@ -159,7 +178,7 @@ body.rv .chips button.on:not(.warn){background:#4530B0;border-color:#4530B0}
     G("ds").textContent=rv?"Ajukan revisi untuk tugas yang sudah kami kerjakan. Cukup isi data singkat di bawah ini.":mode?(c.deskripsi||"Isi formulir di bawah ini untuk memesan pengerjaan tugas."):"Pilih Order Baru untuk memesan tugas atau Revisi untuk perbaikan tugas yang sudah dikerjakan.";
     if(!c.buka){G("pl").innerHTML="";kotak('<div class="ok"><h2>Pemesanan sedang ditutup</h2><p>Silakan hubungi admin kembali nanti.</p></div>');return}
     pilihan();G("sp").style.display=mode?"":"none";G("sx").textContent="";if(!mode){isi.innerHTML="";return}
-    var KIRIM=rv?"Kirim Permintaan Revisi":"Kirim Pesanan";
+    var KIRIM=rv?"Kirim Permintaan Revisi":"Kirim Pesanan",FO=rv?[]:FORM(),ADA=function(k){return FO.filter(function(x){return x.k===k})[0]||null},TG=ADA("tenggat");window.__hmL=rv||TG?HM:HM.slice(0,1);
     isi.innerHTML='<form id="f" autocomplete="on" novalidate>'+(rv?
       sec(1,"Data Pemesan","Samakan dengan data saat memesan",DATA)+
       sec(2,"Revisi","Tugas mana dan apa yang perlu diperbaiki",'<label>Jenis Tugas yang Direvisi <i>*</i></label><select name="jenis" required>'+opsi()+'</select><input name="jenisL" maxlength="60" autocomplete="off" placeholder="Tulis jenis tugasnya, misalnya Jurnal, Esai, Video" style="display:none;margin-top:8px">'+
@@ -168,18 +187,19 @@ body.rv .chips button.on:not(.warn){background:#4530B0;border-color:#4530B0}
        '<label>Link File <em>(opsional)</em></label><input name="link" type="url" inputmode="url" maxlength="200" placeholder="https://drive.google.com/…"><div class="hint">File juga bisa dikirim lewat WhatsApp setelah formulir terkirim. <a href="'+LINK_SK+'" target="_blank" rel="noopener" style="color:#4530B0;font-weight:700">Ketentuan revisi</a></div>'+
        '<input class="hp" name="situs" tabindex="-1" autocomplete="off"><div class="er" id="er"></div><button class="kirim" id="b">'+KIRIM+'</button>')
      :
-      sec(1,"Data Pemesan","Untuk kami hubungi lewat WhatsApp",DATA)+
-      sec(2,"Detail Tugas","Jenis tugas dan kapan harus selesai",'<label>Jenis Tugas <i>*</i></label><select name="jenis" required>'+opsi()+'</select><input name="jenisL" maxlength="60" autocomplete="off" placeholder="Tulis jenis tugasnya, misalnya Jurnal, Esai, Video" style="display:none;margin-top:8px">'+
-       '<div class="g2"><div><label>Tenggat Waktu <i>*</i></label><input name="tenggat" type="date" required></div><div><label>Jam <i>*</i></label><select name="jam" required>'+jamOpsi()+'</select></div></div><div class="hint maju">⚠️ Majukan 1 hari dari deadline aslinya untuk berjaga-jaga bila ada hambatan</div>'+
-       '<label>Detail Tugas <em>(opsional)</em></label><textarea name="detail" maxlength="950" placeholder="Judul, jumlah halaman, ketentuan khusus, dll."></textarea>'+
-       '<input class="hp" name="situs" tabindex="-1" autocomplete="off"><div class="er" id="er"></div><button class="kirim" id="b">'+KIRIM+'</button>'))+'</form>';
+      sec(1,"Data Pemesan","Untuk kami hubungi lewat WhatsApp",FO.slice(0,2).map(fHtml).join(""))+
+      (FO.length>2?sec(2,"Detail Tugas",FO.some(function(x){return x.k==="tenggat"})?"Jenis tugas dan kapan harus selesai":"Lengkapi informasi tugasmu",FO.slice(2).map(fHtml).join("")):"")+
+       '<input class="hp" name="situs" tabindex="-1" autocomplete="off"><div class="er" id="er"></div><button class="kirim" id="b">'+KIRIM+'</button>')+'</form>';
     var ig=document.createElement("div");ig.className="ingat";ig.innerHTML='📌 <b>Ingat:</b> isi detail selengkapnya, majukan tenggat 1 hari dari deadline asli dan pilih jam yang sesuai. <a id="hmLg">Baca himbauan</a>';var fm=G("f");fm.insertBefore(ig,fm.firstChild);G("hmLg").onclick=function(){himbauan()};
+    if(!rv&&!TG){ig.innerHTML='📌 <b>Ingat:</b> isi detail selengkapnya supaya tugas sesuai harapan. <a id="hmLg">Baca himbauan</a>';G("hmLg").onclick=function(){himbauan()}}
     if(!rv&&!window.__hmSudah){window.__hmSudah=1;himbauan(function(){try{G("f").nama.focus({preventScroll:true})}catch(x){}})}
-    var f=G("f"),t=new Date(),N=2,sp=G("sp"),i;t.setMinutes(t.getMinutes()-t.getTimezoneOffset());f.tenggat.min=t.toISOString().slice(0,10);
+    var f=G("f"),t=new Date(),N=rv||FO.length>2?2:1,sp=G("sp"),i;t.setMinutes(t.getMinutes()-t.getTimezoneOffset());if(f.tenggat)f.tenggat.min=t.toISOString().slice(0,10);
+    function qv(x){var el=f.querySelector('[data-q="'+x.k+'"]');return el?String(el.value||"").trim():""}
+    function isiOk(x){if(x.k==="jenis")return!!jv();if(x.k==="tenggat")return!!(f.tenggat.value&&f.jam.value);if(x.k==="detail")return!!f.detail.value.trim();return!!qv(x)}
     sp.innerHTML="";for(i=0;i<N;i++)sp.appendChild(document.createElement("span"));
     f.nama.value=ambil("rv_nama");f.hp.value=ambil("rv_hp");
     function dataOk(){return f.nama.value.trim().length>1&&f.hp.value.replace(/\D/g,"").length>=9}
-    function lengkap(n){return n===1?dataOk():!!(jv()&&f.tenggat.value&&f.jam.value&&(!rv||f.catatan.value.trim().length>=5))}
+    function lengkap(n){if(n===1)return dataOk();if(rv)return!!(jv()&&f.tenggat.value&&f.jam.value&&f.catatan.value.trim().length>=5);var W=FO.slice(2).filter(function(x){return x.wajib});return W.length?W.every(isiOk):FO.slice(2).some(isiOk)}
     function maju(){var n=0,i,ok;for(i=1;i<=N;i++){ok=lengkap(i);if(ok)n++;f.querySelector('[data-s="'+i+'"]').classList.toggle("done",!!ok);sp.children[i-1].className=ok?"on":""}
       G("sx").textContent=n===N?"Siap dikirim":n+" dari "+N+" bagian terisi"}
     f.addEventListener("input",function(ev){if(ev.target.classList)ev.target.classList.remove("bad");G("er").style.display="none";maju()});f.addEventListener("change",function(ev){if(ev.target.name==="jenis")jvTog();if(ev.target.classList)ev.target.classList.remove("bad");maju()});maju();
@@ -187,7 +207,12 @@ body.rv .chips button.on:not(.warn){background:#4530B0;border-color:#4530B0}
     function periksa(){
       if(f.nama.value.trim().length<2)return salah(f.nama,"Nama lengkap wajib diisi.");
       if(f.hp.value.replace(/\D/g,"").length<9)return salah(f.hp,"Nomor HP belum benar.");
-      if(!jv())return /lainnya/i.test(f.jenis.value)?salah(f.jenisL,"Tulis jenis tugas lainnya."):salah(f.jenis,rv?"Pilih jenis tugas yang direvisi.":"Pilih jenis tugas.");
+      if(!rv){for(var q=2;q<FO.length;q++){var x=FO[q],el=x.k==="jenis"?f.jenis:x.k==="tenggat"?f.tenggat:x.k==="detail"?f.detail:f.querySelector('[data-q="'+x.k+'"]');
+         if(x.k==="jenis"){if(f.jenis.value&&!jv())return salah(f.jenisL,"Tulis jenis tugas lainnya.");if(x.wajib&&!jv())return salah(f.jenis,"Pilih "+x.label.toLowerCase()+".");continue}
+         if(x.k==="tenggat"){if(f.tenggat.value&&f.tenggat.value<f.tenggat.min)return salah(f.tenggat,"Tenggat tidak boleh tanggal yang sudah lewat.");if(x.wajib&&!f.tenggat.value)return salah(f.tenggat,x.label+" wajib diisi.");if((x.wajib||f.tenggat.value)&&!f.jam.value)return salah(f.jam,"Pilih jam tenggat.");if(!f.tenggat.value&&f.jam.value)return salah(f.tenggat,"Isi tanggalnya juga.");continue}
+         var v=el?String(el.value||"").trim():"";if(x.wajib&&!v)return salah(el,x.label+" wajib diisi.");if(v&&x.tipe==="link"&&!/^https?:\/\/\S+\.\S+/.test(v))return salah(el,"Link harus diawali https://")}
+        return true}
+      if(!jv())return /lainnya/i.test(f.jenis.value)?salah(f.jenisL,"Tulis jenis tugas lainnya."):salah(f.jenis,"Pilih jenis tugas yang direvisi.");
       if(rv){
        if(f.catatan.value.trim().length<5)return salah(f.catatan,"Catatan revisi wajib diisi.");
        if(f.link.value.trim()&&!/^https?:\/\/\S+\.\S+/.test(f.link.value.trim()))return salah(f.link,"Link harus diawali https://")}
@@ -196,15 +221,16 @@ body.rv .chips button.on:not(.warn){background:#4530B0;border-color:#4530B0}
       if(!f.jam.value)return salah(f.jam,"Pilih jam tenggat.");
       return true}
     f.onsubmit=function(ev){ev.preventDefault();var b=G("b"),er=G("er");er.style.display="none";if(!periksa())return;
-      var d,R,msg,jdl,sub,tb,nama=f.nama.value.trim(),jam=f.jam.value;
+      var d,R,msg,jdl,sub,tb,nama=f.nama.value.trim(),jam=f.jam?f.jam.value:"";
       if(rv){var lk=f.link.value.trim(),ct=f.catatan.value.trim();
         d={aksi:"pesan",nama:nama,hp:f.hp.value.trim(),jenis:("Revisi - "+jv()).slice(0,80),tenggat:f.tenggat.value,detail:("REVISI\nJam tenggat: "+jam+"\nCatatan: "+ct+(lk?"\nFile: "+lk:"")).slice(0,1000),situs:f.situs.value};
         R=[["Nama",nama],["Tugas",jv()],["Catatan",ct.length>140?ct.slice(0,140)+"…":ct],["Tenggat",tgl(d.tenggat)+" pukul "+jam]];
         msg="Halo Admin, saya "+nama+" baru saja mengajukan *revisi* "+jv()+" dengan tenggat "+tgl(d.tenggat)+" pukul "+jam+".{kode}\n\nFile atau catatan revisi saya kirim di chat ini.";
         jdl="Permintaan Revisi Terkirim";sub="Revisi sudah masuk antrean dan admin akan menghubungi lewat WhatsApp.";tb="Kirim File Revisi lewat WhatsApp"}
-      else{d={aksi:"pesan",nama:nama,hp:f.hp.value.trim(),jenis:jv(),tenggat:f.tenggat.value,detail:("Jam tenggat: "+jam+(f.detail.value.trim()?"\n"+f.detail.value.trim():"")).slice(0,1000),situs:f.situs.value};var dt=f.detail.value.trim();
-        R=[["Nama",nama],["Jenis tugas",d.jenis],["Tenggat",tgl(d.tenggat)+" pukul "+jam]];if(dt)R.push(["Detail",dt.length>140?dt.slice(0,140)+"…":dt]);
-        msg="Halo, saya "+nama+" baru saja memesan "+d.jenis+" dengan tenggat "+tgl(d.tenggat)+" pukul "+jam+".{kode}";
+      else{var dt=f.detail?f.detail.value.trim():"",jam2=f.jam?f.jam.value:"",tg=f.tenggat?f.tenggat.value:"",ex=FO.slice(2).filter(function(x){return!/^(jenis|tenggat|detail)$/.test(x.k)&&qv(x)}).map(function(x){return[x.label,qv(x)]}),jn=jv()||"Tugas";
+        d={aksi:"pesan",nama:nama,hp:f.hp.value.trim(),jenis:jn,tenggat:tg,detail:[jam2?"Jam tenggat: "+jam2:"",dt].concat(ex.map(function(z){return z[0]+": "+z[1]})).filter(Boolean).join("\n").slice(0,2400),situs:f.situs.value};
+        R=[["Nama",nama]];if(jv())R.push(["Jenis tugas",jn]);if(tg)R.push(["Tenggat",tgl(tg)+(jam2?" pukul "+jam2:"")]);if(dt)R.push(["Detail",dt.length>140?dt.slice(0,140)+"…":dt]);ex.forEach(function(z){R.push([z[0],z[1].length>100?z[1].slice(0,100)+"…":z[1]])});
+        msg="Halo, saya "+nama+" baru saja memesan "+jn+(tg?" dengan tenggat "+tgl(tg)+(jam2?" pukul "+jam2:""):"")+".{kode}";
         jdl="Pesanan Terkirim";sub="Pesanan "+d.jenis+" sudah kami terima dan admin akan menghubungi lewat WhatsApp.";tb="Konfirmasi lewat WhatsApp"}
       b.disabled=true;b.textContent="Mengirim…";simpan("rv_nama",d.nama);simpan("rv_hp",d.hp);
       fetch(API,{method:"POST",body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(r){
